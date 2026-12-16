@@ -1,5 +1,6 @@
 from pydantic import BaseModel, Field
 from typing import Literal
+from datetime import datetime
 
 TABLES = ["""
     CREATE TABLE IF NOT EXISTS rooms( 
@@ -8,7 +9,7 @@ TABLES = ["""
     difficulty VARCHAR(50) NOT NULL,
     duration_minutes INT NOT NULL, 
     max_players INT NOT NULL, 
-    is_active BOOL NOT NULL)
+    is_active BOOLEAN DEFAULT TRUE)
 ;""",
 """
     CREATE TABLE IF NOT EXISTS teams( 
@@ -30,8 +31,8 @@ TABLES = ["""
     id INT AUTO_INCREMENT PRIMARY KEY, 
     room_id INT NOT NULL, 
     team_id INT NOT NULL, 
-    start_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    status BOOL NOT NULL)
+    start_time TIMESTAMP NOT NULL,
+    status BOOLEAN DEFAULT TRUE)
 ;""",
 """
     CREATE TABLE IF NOT EXISTS games(
@@ -57,11 +58,22 @@ TABLES = ["""
 
 class Rooms (BaseModel):
     name: str =Field(min_length=1) 
-    difficulty: str
+    difficulty: str =Literal["EASY","MEDIUM","HARD"]
     duration_minutes:int = Field(ge=1)
     max_players: int = Field(gt=2) 
     is_active: bool
 
 class Teams(BaseModel):
-    name : str =Field(ge=1)
+    name : str =Field(min_length=1)
     players_count :int = Field(ge=1)
+
+class puzzles(BaseModel):
+    question:str =Field(min_length=1)
+    answer: str =Field(min_length=1)
+    puzzle_type:str =Literal["TEXT","NUMBER"]
+    hint: str =Field(min_length=1)
+
+class Booking(BaseModel):
+    room_id:int = Field(ge=1)
+    team_id :int =Field(gt=1) 
+    start_time: datetime
